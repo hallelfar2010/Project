@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>הרשמה לתוכנית</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .form-container { background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 10px 8px rgba(0,0,0,0.2); width: 350px; }
+        h2 { text-align: center; color: #0056b3; margin-top: 0; }
+        label { display: block; margin-top: 15px; font-weight: bold; color: #333; }
+        input, select { width: 100%; padding: 10px; margin-top: 5px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; font-size: 1em; }
+        button { width: 100%; margin-top: 25px; padding: 12px; background-color: #0056b3; color: white; border: none; border-radius: 5px; font-size: 1.2em; font-weight: bold; cursor: pointer; }
+        button:hover { background-color: #004494; }
+        .error { color: red; font-size: 0.9em; display: none; margin-top: 5px; }
+        .nav-links { display: flex; gap: 10px; margin-top: 20px; text-align: center; }
+        .nav-links a { flex: 1; text-decoration: none; color: #666; font-size: 0.9em; padding: 5px; border-radius: 4px; background: #eee; }
+        .nav-links a:hover { background: #ddd; }
+    </style>
+</head>
+<body>
+<div class="form-container">
+    <h2>הרשמה לתוכנית ✍️</h2>
+
+    <form onsubmit="return submitForm(event)">
+
+        <label>שם מלא:</label>
+        <input type="text" id="fullName" name="fullName" required>
+        <div id="nameError" class="error">השם חייב להכיל לפחות 2 תווים, בלי פסיקים.</div>
+
+        <label>אימייל:</label>
+        <input type="text" id="email" name="email" placeholder="לדוגמה: name@example.com" required>
+        <div id="emailError" class="error">האימייל חייב להכיל @ ונקודה, בלי פסיקים.</div>
+
+        <label>טלפון:</label>
+        <input type="text" id="phone" name="phone" placeholder="לדוגמה: 0501234567" required>
+        <div id="phoneError" class="error">הטלפון חייב להכיל 9 או 10 ספרות בלבד.</div>
+
+        <label>סיסמה:</label>
+        <input type="password" id="password" name="password" required>
+        <div id="passwordError" class="error">הסיסמה חייבת להכיל לפחות 6 תווים.</div>
+
+        <button type="submit">הירשם</button>
+    </form>
+
+    <div class="nav-links">
+        <a href="index.html">חזרה לבית</a>
+        <a href="login.html" style="background:#17a2b8; color:white;">התחברות 🔑</a>
+    </div>
+</div>
+
+<script>
+    function submitForm(event) {
+        event.preventDefault();
+
+        let isValid = true;
+
+        const fullName = document.getElementById('fullName').value;
+        const email = document.getElementById('email').value;
+        const phone = document.getElementById('phone').value;
+        const password = document.getElementById('password').value;
+
+        if (fullName.trim().length < 2 || fullName.includes(',')) {
+            document.getElementById('nameError').style.display = 'block';
+            isValid = false;
+        } else {
+            document.getElementById('nameError').style.display = 'none';
+        }
+
+        if (!email.includes('@') || !email.includes('.') || email.includes(',')) {
+            document.getElementById('emailError').style.display = 'block';
+            isValid = false;
+        } else {
+            document.getElementById('emailError').style.display = 'none';
+        }
+
+        if (!/^[0-9]{9,10}$/.test(phone)) {
+            document.getElementById('phoneError').style.display = 'block';
+            isValid = false;
+        } else {
+            document.getElementById('phoneError').style.display = 'none';
+        }
+
+        if (password.length < 6) {
+            document.getElementById('passwordError').style.display = 'block';
+            isValid = false;
+        } else {
+            document.getElementById('passwordError').style.display = 'none';
+        }
+
+        if (isValid) {
+            const form = event.target;
+            const formData = new URLSearchParams(new FormData(form)).toString();
+
+            fetch('http://localhost:8080/addUser', {
+                method: 'POST',
+                body: formData,
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+            }).then(response => response.text()).then(data => {
+                if (data === 'EXISTS') {
+                    alert('האימייל הזה כבר רשום בתוכנית.');
+                    return;
+                }
+                alert('ההרשמה בוצעה בהצלחה! מעביר אותך להתחברות...');
+                window.location.href = 'login.html';
+            }).catch(error => {
+                alert('שגיאה בשמירת המשתמש. ודא שהשרת פועל.');
+            });
+        }
+    }
+</script>
+</body>
+</html>

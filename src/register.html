@@ -30,7 +30,7 @@
         <label>סכום (₪):</label>
         <input type="number" id="amount" name="amount" required>
         <div id="amountError" class="error">הסכום חייב להיות גדול מ-0.</div>
-        <div id="amountErrorBiger" class="error">הסכום חייב להיות  קטן מ500,000</div>
+        <div id="amountErrorBiger" class="error">הסכום חייב להיות קטן מ-500,000.</div>
 
         <label>סוג הפעולה:</label>
         <select name="type">
@@ -51,6 +51,11 @@
 </div>
 
 <script>
+    const token = sessionStorage.getItem('token');
+    if (!token) {
+        window.location.href = 'login.html';
+    }
+
     function submitForm(event) {
         event.preventDefault();
 
@@ -63,33 +68,32 @@
             document.getElementById('descError').style.display = 'none';
         }
 
-        if (document.getElementById('amount').value <= 0) {
+        const amountVal = parseFloat(document.getElementById('amount').value);
+        document.getElementById('amountError').style.display = 'none';
+        document.getElementById('amountErrorBiger').style.display = 'none';
+
+        if (amountVal <= 0) {
             document.getElementById('amountError').style.display = 'block';
             isValid = false;
-        }
-        else if (document.getElementById('amount').value >= 500000) {
+        } else if (amountVal >= 500000) {
             document.getElementById('amountErrorBiger').style.display = 'block';
             isValid = false;
         }
-        else {
-            document.getElementById('amountError').style.display = 'none';
-            document.getElementById('amountErrorBiger').style.display = 'none'
-        }
 
         if (isValid) {
-            // אוספים את הנתונים מהטופס
             const form = event.target;
-            const formData = new URLSearchParams(new FormData(form)).toString();
+            const formData = new URLSearchParams(new FormData(form)).toString() + '&token=' + token;
 
-            // פנייה לשרת (AJAX)
             fetch('http://localhost:8080/add', {
                 method: 'POST',
                 body: formData,
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-            }).then(() => {
-                // מקפיץ הודעה למשתמש
+            }).then(response => response.text()).then(data => {
+                if (data === 'LOGIN') {
+                    window.location.href = 'login.html';
+                    return;
+                }
                 alert('הפעולה נשמרה בהצלחה! מעביר אותך לטבלה...');
-                // מעביר אוטומטית לעמוד הטבלה
                 window.location.href = 'admin.html';
             }).catch(error => {
                 alert('שגיאה בשמירת הנתונים. ודא שהשרת פועל.');
