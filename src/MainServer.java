@@ -15,7 +15,6 @@ import javax.crypto.spec.PBEKeySpec;
 
 public class MainServer {
 
-    // המשתמשים המחוברים: קוד חיבור -> אימייל
     static HashMap<String, String> connectedUsers = new HashMap<>();
 
     public static void main(String[] args) throws IOException {
@@ -37,17 +36,14 @@ public class MainServer {
         System.out.println("The Budget Server is running on http://localhost:8080");
     }
 
-    // מוריד תווים שיכולים לשבש את הקובץ או את הטבלה
     static String cleanText(String text) {
         return text.replace(",", " ").replace("\n", " ").replace("\r", " ").replace("<", " ");
     }
 
-    // מחזיר את האימייל של המשתמש המחובר, או null אם הוא לא מחובר
     static String getConnectedEmail(String token) {
         return connectedUsers.get(token);
     }
 
-    // מצפין את הסיסמה כדי שלא תישמר בקובץ כמו שהיא
     static String hashPassword(String password, String salt) throws IOException {
         try {
             PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt.getBytes("UTF-8"), 100000, 256);
@@ -58,7 +54,6 @@ public class MainServer {
         }
     }
 
-    // מחפש משתמש בקובץ לפי האימייל
     static String[] findUser(String email) {
         try {
             FileReader fr = new FileReader("users_database.txt");
@@ -165,7 +160,6 @@ public class MainServer {
                 String line;
 
                 while ((line = br.readLine()) != null ) {
-                    // רק פעולות של המשתמש המחובר, בלי האימייל שבתחילת השורה
                     if (line.startsWith(userEmail + ",")) {
                         allData += line.substring(userEmail.length() + 1) + "\n";
                     }
@@ -214,7 +208,6 @@ public class MainServer {
                 fileBr.close();
             } catch (IOException e) {}
 
-            // סופר רק את השורות של המשתמש המחובר, כדי שלא ימחק פעולה של מישהו אחר
             int userIndex = 0;
             for (int i = 0; i < lines.size(); i++) {
                 if (lines.get(i).startsWith(userEmail + ",")) {
@@ -315,7 +308,6 @@ public class MainServer {
                 return;
             }
 
-            // קוד חיבור אקראי שמזהה את המשתמש בכל פנייה לשרת
             String token = UUID.randomUUID().toString();
             connectedUsers.put(token, email);
 
